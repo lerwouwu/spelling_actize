@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spelling Actize 🐝</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #080a10;
+  --bg2:     #101420;
+  --bg3:     #161b2a;
+  --bg4:     #1c2235;
+  --amber:   #f5a623;
+  --amber2:  #ffd166;
+  --glow:    rgba(245,166,35,.14);
+  --green:   #06d6a0;
+  --yellow:  #ffd166;
+  --orange:  #f77f00;
+  --red:     #ef476f;
+  --text:    #e4e6f0;
+  --muted:   #8a8fa8;
+  --border:  rgba(255,255,255,.07);
+  --card:    rgba(255,255,255,.035);
+  --r:       14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* HEX BACKGROUND */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104'%3E%3Cpath d='M30 2L2 18v36l28 16 28-16V18L30 2zm0 3l25 14.5v33L30 67 5 52.5v-33L30 5z' fill='%23ffffff' fill-opacity='0.028'/%3E%3C/svg%3E");
+}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 20px 60px}
+
+/* ---- HEADER ---- */
+.hdr{text-align:center;padding:44px 0 28px}
+.hdr-logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:6px}
+.bee{font-size:44px;animation:float 3.2s ease-in-out infinite;display:inline-block}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.app-name{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;letter-spacing:-1.5px;
+  background:linear-gradient(130deg,#ffd166 0%,#f5a623 55%,#e07200 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-sub{color:var(--muted);font-size:14.5px;letter-spacing:.3px}
+
+/* GAMIFICATION STATS */
+.xp-badge {
+  display: inline-block;
+  background: rgba(245, 166, 35, 0.15);
+  border: 1px solid var(--amber);
+  color: var(--amber2);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 10px;
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.2);
+}
+
+/* ---- LEVEL TABS ---- */
+.tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:6px;margin:28px 0 20px}
+.tab{flex:1;border:1px solid transparent;border-radius:11px;background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;
+  cursor:pointer;transition:all .2s;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab .tn{font-weight:700;font-size:13px}
+.tab .tc{font-size:11px;opacity:.65}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:currentColor;margin-bottom:1px}
+.tab.a1{background:rgba(6,214,160,.1);color:#06d6a0;border-color:rgba(6,214,160,.28)}
+.tab.a2{background:rgba(255,209,102,.1);color:#ffd166;border-color:rgba(255,209,102,.28)}
+.tab.a3{background:rgba(247,127,0,.1);color:#f77f00;border-color:rgba(247,127,0,.28)}
+.tab.a4{background:rgba(239,71,111,.1);color:#ef476f;border-color:rgba(239,71,111,.28)}
+
+/* ---- TOOLBAR ---- */
+.tbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sel-info{font-size:13.5px;color:var(--muted)}.sel-info b{color:var(--amber2);font-weight:600}
+.tbar-btns{display:flex;gap:6px}
+.btn-xs{padding:6px 13px;border-radius:8px;border:1px solid var(--border);background:var(--card);
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12.5px;cursor:pointer;transition:all .18s}
+.btn-xs:hover{background:rgba(255,255,255,.07);color:var(--text)}
+
+/* ---- WORD GRID ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:7px;
+  max-height:400px;overflow-y:auto;padding-right:4px}
+.grid::-webkit-scrollbar{width:4px}
+.grid::-webkit-scrollbar-track{background:transparent}
+.grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+
+.wcard{display:flex;align-items:center;gap:8px;padding:9px 11px;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  cursor:pointer;transition:all .14s;user-select:none}
+.wcard:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.11)}
+.wcard.sel{background:var(--glow);border-color:rgba(245,166,35,.28)}
+.wcard.sel .wlabel{color:var(--text)}
+.chk{width:17px;height:17px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:all .14s;font-size:10px}
+.wcard.sel .chk{background:var(--amber);border-color:var(--amber);color:#000}
+.wem{font-size:15px;flex-shrink:0}
+.wlabel{font-size:12.5px;font-weight:500;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wnum{font-size:10px;color:rgba(255,255,255,.2);flex-shrink:0}
+
+/* ---- START ---- */
+.start-row{display:flex;justify-content:center;margin-top:26px}
+.btn-go{padding:14px 44px;background:linear-gradient(130deg,var(--amber2),#e07200);color:#07080d;
+  border:none;border-radius:14px;font-family:'Syne',sans-serif;font-size:16.5px;font-weight:800;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 28px rgba(245,166,35,.28);letter-spacing:.2px}
+.btn-go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 36px rgba(245,166,35,.42)}
+.btn-go:disabled{opacity:.32;cursor:not-allowed}
+
+/* ========= PRACTICE ========= */
+#pScreen,#rScreen{display:none}
+
+.prog-bar-bg{height:6px;background:var(--bg2);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber2));border-radius:6px;transition:width .4s ease}
+.prog-lbl{font-size:13px;color:var(--muted);text-align:center;margin-bottom:32px}
+
+.score-row{display:flex;justify-content:center;gap:32px;margin-bottom:28px}
+.sc-item{text-align:center}
+.sc-n{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1}
+.sc-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+
+.p-card{background:var(--bg2);border:1px solid var(--border);border-radius:26px;padding:48px 40px;
+  max-width:540px;margin:0 auto;text-align:center}
+
+.listen-wrap{margin-bottom:28px}
+.listen-btn{width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,166,35,.12),rgba(245,166,35,.04));
+  border:2px solid rgba(245,166,35,.3);color:var(--amber2);font-size:34px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;outline:none}
+.listen-btn:hover{transform:scale(1.06);box-shadow:0 0 36px rgba(245,166,35,.2)}
+.listen-btn.playing{animation:pulse 1.2s infinite;border-color:var(--amber)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,166,35,.45)}70%{box-shadow:0 0 0 16px rgba(245,166,35,0)}100%{box-shadow:0 0 0 0 rgba(245,166,35,0)}}
+.listen-hint{font-size:12.5px;color:var(--muted)}
+
+/* MIC AND INPUT AREA */
+.input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.word-inp{flex:1;padding:15px 20px;background:var(--bg3);border:2px solid var(--border);
+  border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:20px;font-weight:500;
+  text-align:center;outline:none;transition:border-color .2s;letter-spacing:1.5px}
+.word-inp:focus{border-color:rgba(245,166,35,.45)}
+.word-inp.ok{border-color:var(--green)!important;background:rgba(6,214,160,.05)}
+.word-inp.no{border-color:var(--red)!important;background:rgba(239,71,111,.05);animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+.mic-btn {
+  width: 60px;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mic-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+.mic-btn.recording {
+  background: rgba(239,71,111,0.15);
+  border-color: var(--red);
+  color: var(--red);
+  animation: pulseMic 1.5s infinite;
+}
+@keyframes pulseMic{0%{box-shadow:0 0 0 0 rgba(239,71,111,.4)}70%{box-shadow:0 0 0 10px rgba(239,71,111,0)}100%{box-shadow:0 0 0 0 rgba(239,71,111,0)}}
+
+.feedback{min-height:26px;font-size:14.5px;font-weight:500;margin-bottom:20px;transition:all .2s}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+
+.p-btns{display:flex;gap:10px;justify-content:center}
+.btn-check{padding:12px 30px;background:var(--amber);color:#07080d;border:none;border-radius:10px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-check:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(245,166,35,.3)}
+.btn-next{padding:12px 30px;background:transparent;color:var(--amber2);border:1px solid rgba(245,166,35,.35);
+  border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .18s;display:none}
+.btn-next:hover{background:var(--glow)}
+.btn-skip{padding:12px 22px;background:transparent;color:var(--muted);border:1px solid var(--border);
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .18s}
+.btn-skip:hover{color:var(--text);border-color:rgba(255,255,255,.15)}
+
+/* ========= RESULTS ========= */
+.r-card{background:var(--bg2);border:1px solid var(--border);border-radius:26px;padding:52px 40px;
+  max-width:600px;margin:0 auto;text-align:center}
+.r-trophy{font-size:56px;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite}
+.r-score{font-family:'Syne',sans-serif;font-size:76px;font-weight:800;line-height:1;margin-bottom:4px}
+.r-msg{font-size:16px;color:var(--muted);margin-bottom:12px}
+.r-xp-gained {font-family:'Syne',sans-serif;font-size:20px;color:var(--amber2);font-weight:800;margin-bottom:24px;}
+
+.r-stats{display:flex;gap:24px;justify-content:center;margin-bottom:28px}
+.r-stat{background:var(--bg3);border-radius:12px;padding:14px 20px;min-width:90px}
+.r-stat-n{font-family:'Syne',sans-serif;font-size:26px;font-weight:700}
+.r-stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+.missed-box{background:var(--bg3);border-radius:14px;padding:18px 20px;margin-bottom:28px;text-align:left}
+.missed-ttl{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.missed-tags{display:flex;flex-wrap:wrap;gap:6px}
+.missed-tag{background:rgba(239,71,111,.09);border:1px solid rgba(239,71,111,.22);
+  padding:4px 11px;border-radius:20px;font-size:12.5px;color:var(--red)}
+.r-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-back{padding:12px 26px;background:transparent;color:var(--muted);border:1px solid var(--border);
+  border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;cursor:pointer;transition:all .18s}
+.btn-back:hover{background:var(--card);color:var(--text)}
+
+/* SCREEN FADE */
+.screen{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* BADGE on level name */
+.level-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.l1b{background:rgba(6,214,160,.12);color:var(--green)}
+.l2b{background:rgba(255,209,102,.12);color:var(--yellow)}
+.l3b{background:rgba(247,127,0,.12);color:var(--orange)}
+.l4b{background:rgba(239,71,111,.12);color:var(--red)}
+
+@media(max-width:600px){
+  .app-name{font-size:32px}
+  .tabs{flex-wrap:wrap}
+  .tab{min-width:calc(50% - 3px)}
+  .p-card,.r-card{padding:32px 22px}
+  .r-score{font-size:58px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="sScreen" class="screen">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <span class="bee">🐝</span>
+      <span class="app-name">Spelling Actize</span>
+    </div>
+    <p class="hdr-sub">Maslow School · Spelling Bee 2026</p>
+    <div class="xp-badge" id="xpTotalBadge">⭐ 0 Honey Points</div>
+  </div>
+
+  <div class="tabs" id="tabsEl">
+    <button class="tab" data-l="1" onclick="setLevel(1)">
+      <span class="dot"></span>
+      <span class="tn">Beginner</span>
+      <span class="tc" id="c1">– words</span>
+    </button>
+    <button class="tab" data-l="2" onclick="setLevel(2)">
+      <span class="dot"></span>
+      <span class="tn">Intermediate</span>
+      <span class="tc" id="c2">– words</span>
+    </button>
+    <button class="tab" data-l="3" onclick="setLevel(3)">
+      <span class="dot"></span>
+      <span class="tn">Advanced</span>
+      <span class="tc" id="c3">– words</span>
+    </button>
+    <button class="tab" data-l="4" onclick="setLevel(4)">
+      <span class="dot"></span>
+      <span class="tn">Expert</span>
+      <span class="tc" id="c4">– words</span>
+    </button>
+  </div>
+
+  <div class="tbar">
+    <div class="sel-info"><b id="selN">0</b> words selected</div>
+    <div class="tbar-btns">
+      <button class="btn-xs" onclick="selAll()">Select All</button>
+      <button class="btn-xs" onclick="clearSel()">Clear</button>
+      <button class="btn-xs" onclick="selAll(true)">All Levels</button>
+    </div>
+  </div>
+
+  <div class="grid" id="wGrid"></div>
+
+  <div class="start-row">
+    <button class="btn-go" id="goBtn" onclick="startPractice()" disabled>🐝 &nbsp;Start Practice</button>
+  </div>
+</div>
+
+<div id="pScreen" class="screen" style="display:none">
+  <div class="hdr" style="padding:32px 0 16px">
+    <div class="hdr-logo">
+      <span class="bee" style="font-size:30px">🐝</span>
+      <span class="app-name" style="font-size:28px">Spelling Actize</span>
+    </div>
+  </div>
+
+  <div class="prog-bar-bg"><div class="prog-bar-fill" id="pFill" style="width:0%"></div></div>
+  <p class="prog-lbl" id="pLbl">Word 1 of 1</p>
+
+  <div class="score-row">
+    <div class="sc-item">
+      <div class="sc-n" id="scOk" style="color:var(--green)">0</div>
+      <div class="sc-lbl">Correct</div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-n" id="scNo" style="color:var(--red)">0</div>
+      <div class="sc-lbl">Wrong</div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-n" id="scLeft" style="color:var(--muted)">0</div>
+      <div class="sc-lbl">Remaining</div>
+    </div>
+  </div>
+
+  <div class="p-card">
+    <div class="listen-wrap">
+      <button class="listen-btn" id="listenBtn" onclick="speakWord()">🔊</button>
+      <p class="listen-hint">Click to hear the word &nbsp;·&nbsp; Type or Spell it below</p>
+    </div>
+
+    <div class="input-row">
+      <input class="word-inp" id="wInp" type="text" placeholder="Type the word here…"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        onkeydown="onKey(event)">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Spell with Voice">🎙️</button>
+    </div>
+
+    <div class="feedback" id="fbTxt"></div>
+
+    <div class="p-btns">
+      <button class="btn-skip" id="skipBtn" onclick="skipWord()">Skip ↷</button>
+      <button class="btn-check" id="checkBtn" onclick="checkWord()">Check ✓</button>
+      <button class="btn-next" id="nextBtn" onclick="nextWord()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div id="rScreen" class="screen" style="display:none">
+  <div class="r-card">
+    <span class="r-trophy" id="rTrophy">🏆</span>
+    <div class="r-score" id="rScore"></div>
+    <div class="r-msg" id="rMsg"></div>
+    <div class="r-xp-gained" id="rXpGained"></div>
+
+    <div class="r-stats">
+      <div class="r-stat">
+        <div class="r-stat-n" id="rOk" style="color:var(--green)">0</div>
+        <div class="r-stat-l">Correct</div>
+      </div>
+      <div class="r-stat">
+        <div class="r-stat-n" id="rNo" style="color:var(--red)">0</div>
+        <div class="r-stat-l">Wrong</div>
+      </div>
+      <div class="r-stat">
+        <div class="r-stat-n" id="rSkip" style="color:var(--muted)">0</div>
+        <div class="r-stat-l">Skipped</div>
+      </div>
+    </div>
+
+    <div class="missed-box" id="missedBox" style="display:none">
+      <div class="missed-ttl">Words to review</div>
+      <div class="missed-tags" id="missedList"></div>
+    </div>
+
+    <div class="r-btns">
+      <button class="btn-back" onclick="goHome()">← Menu</button>
+      <button class="btn-go" id="retryBtn" onclick="retryMissed()" style="padding:12px 28px;font-size:14px">↺ Retry Missed</button>
+      <button class="btn-go" onclick="replayAll()" style="padding:12px 28px;font-size:14px;background:linear-gradient(130deg,var(--green),#04b07f)">▶ Play Again</button>
+    </div>
+  </div>
+</div>
+
+</div><script>
+// ===================== DATA =====================
+const W=[
+  {id:1,w:"Unwell",e:"🤒",l:1},{id:2,w:"Miserable",e:"😩",l:2},{id:3,w:"Unkind",e:"😠",l:1},
+  {id:4,w:"Cheerful",e:"😊",l:2},{id:5,w:"Unfriendly",e:"😒",l:2},{id:6,w:"Back down",e:"🔙",l:1},
+  {id:7,w:"Highway",e:"🛣️",l:1},{id:8,w:"Make or break",e:"⚖️",l:2},{id:9,w:"Comfortable",e:"🛋️",l:3},
+  {id:10,w:"Skinny",e:"🧍",l:1},{id:11,w:"Trendy",e:"🕶️",l:1},{id:12,w:"Brand new",e:"✨",l:1},
+  {id:13,w:"Well-dressed",e:"👔",l:2},{id:14,w:"Messy",e:"👕",l:1},{id:15,w:"Unfashionable",e:"🧥",l:3},
+  {id:16,w:"Tore",e:"✂️",l:1},{id:17,w:"Unknown",e:"❓",l:1},{id:18,w:"Impatient",e:"⏳",l:2},
+  {id:19,w:"Only child",e:"🧒",l:2},{id:20,w:"Elderly",e:"👴",l:1},{id:21,w:"Skyscraper",e:"🌆",l:2},
+  {id:22,w:"Countdown",e:"⏲️",l:2},{id:23,w:"Reckless",e:"⚡",l:2},{id:24,w:"Tease",e:"😜",l:1},
+  {id:25,w:"Host",e:"🎙️",l:1},{id:26,w:"Cloud",e:"☁️",l:1},{id:27,w:"Mind",e:"🧠",l:1},
+  {id:28,w:"Overtime",e:"⏰",l:2},{id:29,w:"Dream",e:"💭",l:1},{id:30,w:"Hallucinating",e:"🌀",l:3},
+  {id:31,w:"World",e:"🌍",l:1},{id:32,w:"Raindrop",e:"💧",l:2},{id:33,w:"Snow",e:"❄️",l:1},
+  {id:34,w:"Meteorologist",e:"🌦️",l:3},{id:35,w:"Wings",e:"🦅",l:1},{id:36,w:"Tornado",e:"🌪️",l:2},
+  {id:37,w:"Hailstone",e:"🧊",l:2},{id:38,w:"Rainbow",e:"🌈",l:2},{id:39,w:"Lightning",e:"⚡",l:2},
+  {id:40,w:"Thunder",e:"🌩️",l:2},{id:41,w:"Heavy",e:"🏋️",l:1},{id:42,w:"Gene",e:"🧬",l:1},
+  {id:43,w:"Unicellular",e:"🦠",l:3},{id:44,w:"Offspring",e:"🐣",l:2},{id:45,w:"Carbohydrates",e:"🍞",l:3},
+  {id:46,w:"Biologist",e:"🔬",l:2},{id:47,w:"Organism",e:"🌿",l:2},{id:48,w:"Polypeptides",e:"🧬",l:3},
+  {id:49,w:"Geneticist",e:"🧬",l:2},{id:50,w:"Virus",e:"🦠",l:1},{id:51,w:"Environment",e:"🌲",l:3},
+  {id:52,w:"Transcription",e:"📜",l:3},{id:53,w:"Phenotype",e:"🧬",l:2},{id:54,w:"Multicellular",e:"🌳",l:3},
+  {id:55,w:"Tissue",e:"🧫",l:1},{id:56,w:"Clone",e:"👥",l:1},{id:57,w:"Mutation",e:"🧬",l:2},
+  {id:58,w:"Genius",e:"💡",l:1},{id:59,w:"Remarkable",e:"🌟",l:2},{id:60,w:"Weaknesses",e:"📉",l:2},
+  {id:61,w:"Regime",e:"🎖️",l:1},{id:62,w:"Aircraft",e:"✈️",l:2},{id:63,w:"Campaign",e:"📢",l:2},
+  {id:64,w:"Frontline",e:"💂",l:2},{id:65,w:"Guerrilla",e:"🪖",l:2},{id:66,w:"Eukaryote",e:"🦠",l:2},
+  {id:67,w:"Diploid",e:"🧬",l:2},{id:68,w:"Spindle fibres",e:"🔬",l:3},{id:69,w:"Synapsis",e:"🧬",l:2},
+  {id:70,w:"Recombination",e:"🔄",l:3},{id:71,w:"Cross over",e:"🔀",l:2},{id:72,w:"Without",e:"🚫",l:2},
+  {id:73,w:"Leading",e:"🥇",l:1},{id:74,w:"Frozen",e:"🥶",l:1},{id:75,w:"Thousand",e:"🔢",l:2},
+  {id:76,w:"Darling",e:"💛",l:1},{id:77,w:"Blood",e:"🩸",l:1},{id:78,w:"Become",e:"🌱",l:1},
+  {id:79,w:"Somewhere",e:"📍",l:2},{id:80,w:"Until",e:"⏳",l:1},{id:81,w:"Burglary",e:"🏠",l:2},
+  {id:82,w:"Hacking",e:"💻",l:2},{id:83,w:"Pickpocketing",e:"👜",l:3},{id:84,w:"Shoplifting",e:"🛍️",l:3},
+  {id:85,w:"Theft",e:"🚨",l:1},{id:86,w:"Vandalism",e:"🪣",l:2},{id:87,w:"Illegal",e:"⚖️",l:2},
+  {id:88,w:"Highlighted",e:"🖊️",l:3},{id:89,w:"Checking",e:"✅",l:2},{id:90,w:"Chemistry",e:"⚗️",l:2},
+  {id:91,w:"Knees",e:"🦵",l:1},{id:92,w:"Barracuda",e:"🐟",l:2},{id:93,w:"Tracking",e:"🔍",l:2},
+  {id:94,w:"Entering",e:"🚪",l:2},{id:95,w:"Women",e:"👩",l:1},{id:96,w:"Show up",e:"🙋",l:1},
+  {id:97,w:"Stand up",e:"✊",l:1},{id:98,w:"Silence",e:"🤫",l:1},{id:99,w:"Despite",e:"↔️",l:1},
+  {id:100,w:"Actually",e:"💬",l:2},{id:101,w:"Unique",e:"⭐",l:1},{id:102,w:"Volavent",e:"🥐",l:2},
+  {id:103,w:"Single",e:"1️⃣",l:1},{id:104,w:"Orbiting",e:"🪐",l:2},{id:105,w:"Dynamite",e:"💣",l:2},
+  {id:106,w:"Silkworms",e:"🐛",l:2},{id:107,w:"Feathers",e:"🪶",l:2},{id:108,w:"Compound",e:"🔬",l:2},
+  {id:109,w:"Slightly",e:"📏",l:2},{id:110,w:"Textile",e:"🧵",l:2},{id:111,w:"Evolution",e:"🦎",l:2},
+  {id:112,w:"Pantheology",e:"📚",l:3},{id:113,w:"Shoplifter",e:"🛒",l:2},{id:114,w:"Reputation",e:"🏅",l:2},
+  {id:115,w:"Steal",e:"👋",l:1},{id:116,w:"Museum",e:"🏛️",l:1},{id:117,w:"Themselves",e:"👤",l:2},
+  {id:118,w:"Burglars",e:"🦹",l:2},{id:119,w:"Exhausted",e:"😴",l:2},{id:120,w:"Immediately",e:"⚡",l:3},
+  {id:121,w:"Luckily",e:"🍀",l:2},{id:122,w:"Pollution",e:"🏭",l:2},{id:123,w:"Crowd",e:"👥",l:1},
+  {id:124,w:"Rubbish",e:"🗑️",l:2},{id:125,w:"Torches",e:"🔦",l:2},{id:126,w:"Village",e:"🏘️",l:2},
+  {id:127,w:"Avoid",e:"🙅",l:1},{id:128,w:"Motorway",e:"🛣️",l:2},{id:129,w:"Finally",e:"🏁",l:2},
+  {id:130,w:"Glass",e:"🥃",l:1},{id:131,w:"Lorry",e:"🚛",l:1},{id:132,w:"Broke",e:"💸",l:1},
+  {id:133,w:"Cleaning",e:"🧹",l:2},{id:134,w:"Underline",e:"📝",l:2},{id:135,w:"Breakfast",e:"🍳",l:2},
+  {id:136,w:"Neighbours",e:"🏡",l:2},{id:137,w:"Mostly",e:"📊",l:1},{id:138,w:"Peaceful",e:"☮️",l:2},
+  {id:139,w:"Bright",e:"💡",l:1},{id:140,w:"Opposite",e:"↔️",l:2},{id:141,w:"Bedroom",e:"🛏️",l:1},
+  {id:142,w:"Interrupt",e:"✋",l:2},{id:143,w:"Exchange",e:"🔄",l:2},{id:144,w:"Accepting",e:"🤝",l:2},
+  {id:145,w:"Notebook",e:"📓",l:2},{id:146,w:"Language",e:"🗣️",l:2},{id:147,w:"Scooter",e:"🛵",l:2},
+  {id:148,w:"Surname",e:"👤",l:2},{id:149,w:"Geography",e:"🗺️",l:2},{id:150,w:"Audience",e:"👏",l:2},
+  {id:151,w:"Technology",e:"💻",l:2},{id:152,w:"Homeschooling",e:"🏠",l:3},{id:153,w:"Following",e:"➡️",l:2},
+  {id:154,w:"Strategies",e:"📋",l:2},{id:155,w:"Battlefield",e:"⚔️",l:3},{id:156,w:"Surfaces",e:"🪨",l:2},
+  {id:157,w:"Embarrassment",e:"😳",l:3},{id:158,w:"Island",e:"🏝️",l:1},{id:159,w:"Macromolecule",e:"🔬",l:3},
+  {id:160,w:"Biomolecule",e:"🧬",l:3},{id:161,w:"Monomer",e:"⚗️",l:2},{id:162,w:"Polymer",e:"⚗️",l:2},
+  {id:163,w:"Carbohydrate",e:"🍞",l:3},{id:164,w:"Polysaccharide",e:"🍬",l:4},{id:165,w:"Monosaccharide",e:"🍭",l:4},
+  {id:166,w:"Disaccharide",e:"🍯",l:3},{id:167,w:"Lipid",e:"💧",l:1},{id:168,w:"Phospholipid",e:"🧬",l:3},
+  {id:169,w:"Cholesterol",e:"🫀",l:3},{id:170,w:"Triglyceride",e:"🧪",l:3},{id:171,w:"Protein",e:"🥩",l:2},
+  {id:172,w:"Polypeptide",e:"🧬",l:3},{id:173,w:"Amino acid",e:"⚗️",l:2},{id:174,w:"Nucleotide",e:"🧬",l:2},
+  {id:175,w:"Deoxyribonucleic",e:"🔬",l:4},{id:176,w:"Ribonucleic",e:"🔬",l:3},{id:177,w:"Adenine",e:"🧬",l:2},
+  {id:178,w:"Guanine",e:"🧬",l:2},{id:179,w:"Cytosine",e:"🧬",l:2},{id:180,w:"Thymine",e:"🧬",l:2},
+  {id:181,w:"Uracil",e:"⚗️",l:1},{id:182,w:"Phosphate",e:"⚗️",l:2},{id:183,w:"Helix",e:"🌀",l:1},
+  {id:184,w:"Chromosome",e:"🧬",l:2},{id:185,w:"Ribosome",e:"🔬",l:2},{id:186,w:"Translation",e:"🌐",l:3},
+  {id:187,w:"Nucleoside",e:"🧬",l:2},{id:188,w:"Hydrocarbon",e:"⚗️",l:3},{id:189,w:"Carboxyl",e:"⚗️",l:2},
+  {id:190,w:"Hydroxyl",e:"⚗️",l:2},{id:191,w:"Methyl",e:"🧪",l:1},{id:192,w:"Carbonyl",e:"⚗️",l:2},
+  {id:193,w:"Aldehyde",e:"🧪",l:2},{id:194,w:"Ketone",e:"🧪",l:1},{id:195,w:"Covalent",e:"⚛️",l:2},
+  {id:196,w:"Isomer",e:"🔀",l:1},{id:197,w:"Saturated",e:"💦",l:2},{id:198,w:"Unsaturated",e:"⚗️",l:3},
+  {id:199,w:"Glycerol",e:"🧪",l:2},{id:200,w:"Esterification",e:"⚗️",l:4},{id:201,w:"Hydrophobic",e:"🚫💧",l:3},
+  {id:202,w:"Hydrophilic",e:"💧",l:3},{id:203,w:"Metabolism",e:"⚡",l:2},{id:204,w:"Enzyme",e:"🔬",l:1},
+  {id:205,w:"Catalyst",e:"⚡",l:2},{id:206,w:"Substrate",e:"🧪",l:2},{id:207,w:"Synthesis",e:"⚗️",l:2},
+  {id:208,w:"Hydrolysis",e:"💧",l:2},{id:209,w:"Denaturation",e:"🔥",l:3},{id:210,w:"Cytoplasm",e:"🦠",l:2},
+  {id:211,w:"Mitochondria",e:"⚡",l:3},{id:212,w:"Membrane",e:"🔬",l:2},{id:213,w:"Peptide",e:"🧬",l:2},
+  {id:214,w:"Glycogen",e:"⚡",l:2},{id:215,w:"Amylopectin",e:"🌾",l:3},{id:216,w:"Electrophoresis",e:"⚡",l:4},
+  {id:217,w:"Homeostasis",e:"⚖️",l:3},{id:218,w:"Travel",e:"✈️",l:1},{id:219,w:"Trip",e:"🗺️",l:1},
+  {id:220,w:"Journey",e:"🛤️",l:2},{id:221,w:"Holiday",e:"🌴",l:1},{id:222,w:"Vacations",e:"🏖️",l:2},
+  {id:223,w:"Tourist",e:"📸",l:2},{id:224,w:"Tourism",e:"🗺️",l:2},{id:225,w:"Country",e:"🏳️",l:1},
+  {id:226,w:"City",e:"🏙️",l:1},{id:227,w:"Capital",e:"🏛️",l:1},{id:228,w:"Airport",e:"🛫",l:2},
+  {id:229,w:"Plane",e:"✈️",l:1},{id:230,w:"Flight",e:"🛩️",l:1},{id:231,w:"Ticket",e:"🎫",l:1},
+  {id:232,w:"Passport",e:"📕",l:2},{id:233,w:"Visa",e:"🪪",l:1},{id:234,w:"Luggage",e:"🧳",l:2},
+  {id:235,w:"Bag",e:"👜",l:1},{id:236,w:"Suitcase",e:"🧳",l:2},{id:237,w:"Backpack",e:"🎒",l:2},
+  {id:238,w:"Totalitarianism",e:"👁️",l:4},{id:239,w:"Propaganda",e:"📣",l:2},{id:240,w:"Manipulation",e:"🎭",l:3},
+  {id:241,w:"Authoritarianism",e:"🪖",l:4},{id:242,w:"Disillusionment",e:"😔",l:4},{id:243,w:"Exploitation",e:"⛓️",l:3},
+  {id:244,w:"Dictatorship",e:"🎖️",l:3},{id:245,w:"Indoctrination",e:"📚",l:4},{id:246,w:"Oppressiveness",e:"⛓️",l:4},
+  {id:247,w:"Contradictory",e:"↔️",l:3},{id:248,w:"Reorganization",e:"🔄",l:4},{id:249,w:"Accountability",e:"📋",l:4},
+  {id:250,w:"Deterioration",e:"📉",l:3},{id:251,w:"Inexplicable",e:"❓",l:3},{id:252,w:"Transformation",e:"🦋",l:4},
+  {id:253,w:"Establishment",e:"🏛️",l:3},{id:254,w:"Degradation",e:"⬇️",l:3},{id:255,w:"Justification",e:"⚖️",l:3},
+  {id:256,w:"Deliberately",e:"🎯",l:3},{id:257,w:"Segmentation",e:"🔢",l:3},{id:258,w:"Reconciliation",e:"🤝",l:4},
+  {id:259,w:"Industrialization",e:"🏭",l:4},{id:260,w:"Bureaucracy",e:"🏢",l:3},{id:261,w:"Egalitarianism",e:"⚖️",l:4},
+  {id:262,w:"Perseverance",e:"💪",l:3},{id:263,w:"Unwavering",e:"🧱",l:2},{id:264,w:"Intimidation",e:"😨",l:3},
+  {id:265,w:"Commemoration",e:"🎗️",l:3},{id:266,w:"Disappearance",e:"👻",l:3},{id:267,w:"Uncompromising",e:"🪨",l:4},
+  {id:268,w:"Intellectuals",e:"🎓",l:3},{id:269,w:"Administration",e:"📁",l:4},{id:270,w:"Adversarial",e:"⚔️",l:3},
+  {id:271,w:"Accumulation",e:"📦",l:3},{id:272,w:"Catastrophe",e:"💥",l:3},{id:273,w:"Magnificence",e:"✨",l:3},
+  {id:274,w:"Nomenclature",e:"🏷️",l:3},{id:275,w:"Categorization",e:"🗂️",l:4},{id:276,w:"Comprehensive",e:"📚",l:3},
+  {id:277,w:"Jurisprudence",e:"⚖️",l:3},{id:278,w:"Constitution",e:"📜",l:3},{id:279,w:"Sovereignty",e:"👑",l:3},
+  {id:280,w:"Representative",e:"🗳️",l:4},{id:281,w:"Unconstitutional",e:"❌",l:4},{id:282,w:"Humanitarian",e:"❤️",l:3},
+  {id:283,w:"Exorbitant",e:"💰",l:2},{id:284,w:"Ambivalence",e:"🤷",l:3},{id:285,w:"Miscellaneous",e:"📦",l:3},
+  {id:286,w:"Subservience",e:"🙇",l:3},{id:287,w:"Interpretation",e:"🗣️",l:4},{id:288,w:"Methodology",e:"📐",l:3},
+  {id:289,w:"Procrastination",e:"⏳",l:4},{id:290,w:"Sustainability",e:"♻️",l:4},{id:291,w:"Conservationism",e:"🌿",l:4},
+  {id:292,w:"Philanthropic",e:"🤲",l:3},{id:293,w:"Convalescence",e:"🏥",l:3},{id:294,w:"Introspective",e:"🪞",l:3},
+  {id:295,w:"Exhilarating",e:"🎢",l:3},{id:296,w:"Insignificant",e:"🔍",l:3},{id:297,w:"Conceptualization",e:"💡",l:4},
+  {id:298,w:"Dissatisfaction",e:"😤",l:4},{id:299,w:"Authentication",e:"🔐",l:4},{id:300,w:"Telecommunication",e:"📡",l:4},
+  {id:301,w:"Cryptography",e:"🔐",l:3},{id:302,w:"Disenfranchisement",e:"🗳️",l:4},{id:303,w:"Parliament",e:"🏛️",l:2},
+  {id:304,w:"Illumination",e:"💡",l:3},{id:305,w:"Inconvenience",e:"😬",l:3},{id:306,w:"Collaboration",e:"🤝",l:3},
+  {id:307,w:"Repercussion",e:"🔁",l:3},{id:308,w:"Hypothetical",e:"🤔",l:3},{id:309,w:"Entrepreneur",e:"💼",l:3},
+  {id:310,w:"Confidentiality",e:"🔒",l:4},{id:311,w:"Recommendation",e:"👍",l:4},{id:312,w:"Inevitable",e:"🔒",l:2},
+  {id:313,w:"Exasperation",e:"😤",l:3},{id:314,w:"Unquestionably",e:"💯",l:4},{id:315,w:"Dissemination",e:"📡",l:3},
+  {id:316,w:"Obliviousness",e:"😶",l:3},{id:317,w:"Reinforcement",e:"💪",l:3},{id:318,w:"Superintendent",e:"🏫",l:4},
+  {id:319,w:"Whimsical",e:"🎭",l:2},{id:320,w:"Zealousness",e:"🔥",l:3},{id:321,w:"Documentation",e:"📄",l:3},
+  {id:322,w:"Interdependence",e:"🔗",l:4},{id:323,w:"Hypothetically",e:"🤔",l:4},{id:324,w:"Simultaneously",e:"⚡",l:4},
+  {id:325,w:"Disproportionate",e:"⚖️",l:4},{id:326,w:"Unconventional",e:"🔀",l:4},{id:327,w:"Anthropology",e:"🏺",l:3},
+  {id:328,w:"Conscientiousness",e:"🎯",l:4},{id:329,w:"Preponderance",e:"⚖️",l:3},{id:330,w:"Metaphorical",e:"🎭",l:3},
+  {id:331,w:"Transcendence",e:"✨",l:3},{id:332,w:"Consciousness",e:"🧠",l:3},{id:333,w:"Unpredictable",e:"🎲",l:3},
+  {id:334,w:"Militarization",e:"🪖",l:4},{id:335,w:"Discretionary",e:"🗝️",l:3},{id:336,w:"Circumference",e:"⭕",l:3},
+  {id:337,w:"Perpendicular",e:"📐",l:3},{id:338,w:"Rebellion",e:"✊",l:2},{id:339,w:"Animal shed",e:"🐄",l:2},
+  {id:340,w:"Comrades",e:"🤝",l:2},{id:341,w:"Leadership",e:"👑",l:2},{id:342,w:"Principles",e:"📜",l:2},
+  {id:343,w:"Equality",e:"⚖️",l:2},{id:344,w:"Windmill",e:"🌬️",l:2},{id:345,w:"Oppression",e:"⛓️",l:2},
+  {id:346,w:"Starvation",e:"🍽️",l:2},{id:347,w:"Discipline",e:"📏",l:2},{id:348,w:"Management",e:"📊",l:2},
+  {id:349,w:"Education",e:"🎓",l:2},{id:350,w:"Resolution",e:"✅",l:2},{id:351,w:"Revolution",e:"🔄",l:2},
+  {id:352,w:"Squeeze",e:"🤏",l:2},{id:353,w:"Meetings",e:"🤝",l:2},{id:354,w:"Commandments",e:"📜",l:3},
+  {id:355,w:"Authority",e:"⚡",l:2},{id:356,w:"Philosophy",e:"🤔",l:2},{id:357,w:"Sacrifices",e:"🕯️",l:2},
+  {id:358,w:"Confusion",e:"😵",l:2},{id:359,w:"Execution",e:"⚔️",l:2},{id:360,w:"Betrayal",e:"🗡️",l:2},
+  {id:361,w:"Negotiation",e:"🤝",l:3},{id:362,w:"Delegation",e:"👥",l:2},{id:363,w:"Strategy",e:"♟️",l:2},
+  {id:364,w:"Production",e:"🏭",l:2},{id:365,w:"Harvesters",e:"🌾",l:2},{id:366,w:"Machinery",e:"⚙️",l:2},
+  {id:367,w:"Laborious",e:"⛏️",l:2},{id:368,w:"Exhaustion",e:"😴",l:2},{id:369,w:"Obedience",e:"🙏",l:2},
+  {id:370,w:"Supervision",e:"👀",l:3},{id:371,w:"Corruption",e:"💰",l:2},{id:372,w:"Domination",e:"👊",l:2},
+  {id:373,w:"Privileges",e:"🎖️",l:2},{id:374,w:"Resistance",e:"✊",l:2},{id:375,w:"Conspiracy",e:"🕵️",l:2},
+  {id:376,w:"Population",e:"👥",l:2},{id:377,w:"Communication",e:"📣",l:3},{id:378,w:"Organization",e:"🗂️",l:3},
+  {id:379,w:"Declaration",e:"📜",l:3},{id:380,w:"Confrontation",e:"⚔️",l:3},{id:381,w:"Responsibility",e:"⚖️",l:4},
+  {id:382,w:"Distribution",e:"📦",l:3},{id:383,w:"Consolidation",e:"🔗",l:3},{id:384,w:"Superiority",e:"👑",l:3},
+  {id:385,w:"Submission",e:"🙇",l:2},{id:386,w:"Farmhouse",e:"🏡",l:2},{id:387,w:"Storehouse",e:"🏚️",l:2},
+  {id:388,w:"Drunkenness",e:"🍺",l:3},{id:389,w:"Quarrelling",e:"💬",l:3},{id:390,w:"Neighboring",e:"🏘️",l:3},
+  {id:391,w:"Hardworking",e:"💪",l:3},{id:392,w:"Loyalists",e:"🛡️",l:2},{id:393,w:"Supporters",e:"👍",l:2},
+  {id:394,w:"Farmhands",e:"🌾",l:2},{id:395,w:"Livestock",e:"🐄",l:2},{id:396,w:"Grainfield",e:"🌾",l:2},
+  {id:397,w:"Overworked",e:"😓",l:2}
+];
+
+// ===================== STATE =====================
+let curLevel=1, selected=new Set(), queue=[], qi=0, correct=0, wrong=0, skipped=0, missed=[];
+let userXP = parseInt(localStorage.getItem('actizeXP') || '0');
+
+// ===================== VOICE RECOGNITION =====================
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US'; 
+  recognition.continuous = false;
+  recognition.interimResults = true; 
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('wInp').placeholder = "Listening...";
+    document.getElementById('wInp').value = "";
+  };
+
+  recognition.onresult = (event) => {
+    let transcript = Array.from(event.results)
+      .map(result => result[0].transcript)
+      .join('');
+    let cleanedText = transcript.replace(/[\s\.]/g, '').toLowerCase();
+    document.getElementById('wInp').value = cleanedText;
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('wInp').placeholder = "Type the word here…";
+  };
+
+  recognition.onerror = (event) => {
+    console.error(event.error);
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+  };
+}
+
+function toggleMic() {
+  if (!recognition) {
+    alert("Tu navegador no soporta reconocimiento de voz. Usa Chrome o Edge de preferencia.");
+    return;
+  }
+  if (isRecording) {
+    recognition.stop();
+  } else {
+    recognition.start();
+  }
+}
+
+// ===================== INIT =====================
+window.onload=()=>{
+  updateXPDisplay();
+  [1,2,3,4].forEach(l=>{
+    const cnt=W.filter(x=>x.l===l).length;
+    document.getElementById('c'+l).textContent=cnt+' words';
+  });
+  setLevel(1);
+};
+
+function updateXPDisplay() {
+  document.getElementById('xpTotalBadge').textContent = `⭐ ${userXP} Honey Points`;
+}
+
+function setLevel(l){
+  curLevel=l;
+  document.querySelectorAll('.tab').forEach(t=>{
+    const tl=+t.dataset.l;
+    t.className='tab'+(tl===l?' a'+tl:'');
+  });
+  renderGrid();
+}
+
+function renderGrid(){
+  const g=document.getElementById('wGrid');
+  g.innerHTML='';
+  W.filter(x=>x.l===curLevel).forEach(word=>{
+    const isSel=selected.has(word.id);
+    const d=document.createElement('div');
+    d.className='wcard'+(isSel?' sel':'');
+    d.innerHTML=`<div class="chk">${isSel?'✓':''}</div>
+      <span class="wem">${word.e}</span>
+      <span class="wlabel">${word.w}</span>
+      <span class="wnum">#${word.id}</span>`;
+    d.onclick=()=>toggleWord(word.id);
+    g.appendChild(d);
+  });
+  updateCount();
+}
+
+function toggleWord(id){
+  selected.has(id)?selected.delete(id):selected.add(id);
+  renderGrid();
+}
+
+function selAll(allLevels){
+  if(allLevels){
+    W.forEach(x=>selected.add(x.id));
+  } else {
+    W.filter(x=>x.l===curLevel).forEach(x=>selected.add(x.id));
+  }
+  renderGrid();
+}
+
+function clearSel(){
+  W.filter(x=>x.l===curLevel).forEach(x=>selected.delete(x.id));
+  renderGrid();
+}
+
+function updateCount(){
+  document.getElementById('selN').textContent=selected.size;
+  document.getElementById('goBtn').disabled=selected.size===0;
+}
+
+// ===================== PRACTICE =====================
+function startPractice(){
+  queue=W.filter(x=>selected.has(x.id)).sort(()=>Math.random()-.5);
+  qi=0; correct=0; wrong=0; skipped=0; missed=[];
+  show('pScreen');
+  loadWord();
+}
+
+function loadWord(){
+  if(qi>=queue.length){showResults();return;}
+  const word=queue[qi];
+  const pct=Math.round(qi/queue.length*100);
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pLbl').textContent=`Word ${qi+1} of ${queue.length}`;
+  document.getElementById('scOk').textContent=correct;
+  document.getElementById('scNo').textContent=wrong;
+  document.getElementById('scLeft').textContent=queue.length-qi;
+  const inp=document.getElementById('wInp');
+  inp.value=''; inp.className='word-inp'; inp.disabled=false; inp.focus();
+  document.getElementById('fbTxt').textContent=''; document.getElementById('fbTxt').className='feedback';
+  document.getElementById('checkBtn').style.display='inline-flex';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('skipBtn').style.display='inline-flex';
+  document.getElementById('listenBtn').className='listen-btn';
+  
+  if(isRecording && recognition) recognition.stop();
+  
+  setTimeout(()=>speakWord(),300);
+}
+
+function speakWord(){
+  const word=queue[qi];
+  if(!word)return;
+  const btn=document.getElementById('listenBtn');
+  btn.className='listen-btn playing';
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word.w);
+  u.lang='en-GB'; u.rate=0.82; u.pitch=1.05;
+  const voices=window.speechSynthesis.getVoices();
+  const brit=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'));
+  if(brit)u.voice=brit;
+  u.onend=()=>{ btn.className='listen-btn'; };
+  u.onerror=()=>{ btn.className='listen-btn'; };
+  window.speechSynthesis.speak(u);
+}
+
+function onKey(e){
+  if(e.key==='Enter') checkWord();
+}
+
+function checkWord(){
+  if(isRecording && recognition) recognition.stop();
+  const inp=document.getElementById('wInp');
+  const val=inp.value.trim();
+  if(!val)return;
+  const word=queue[qi];
+  const answer=word.w.toLowerCase().replace(/[\s-]+/g,' ').trim();
+  const userAns=val.toLowerCase().replace(/[\s-]+/g,' ').trim();
+  const ok=userAns===answer;
+  inp.className='word-inp '+(ok?'ok':'no');
+  const fb=document.getElementById('fbTxt');
+  if(ok){
+    fb.textContent='✓ Correct! '+word.e; fb.className='feedback ok'; correct++;
+  } else {
+    fb.innerHTML='✗ The correct spelling is: <strong style="color:var(--text)">'+word.w+'</strong>';
+    fb.className='feedback no'; wrong++; missed.push(word);
+    setTimeout(()=>speakWord(),400);
+  }
+  inp.disabled=true;
+  document.getElementById('checkBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='inline-flex';
+  document.getElementById('skipBtn').style.display='none';
+  document.getElementById('scOk').textContent=correct;
+  document.getElementById('scNo').textContent=wrong;
+}
+
+function skipWord(){
+  if(isRecording && recognition) recognition.stop();
+  skipped++;
+  missed.push(queue[qi]);
+  qi++; loadWord();
+}
+
+function nextWord(){
+  qi++; loadWord();
+}
+
+// ===================== RESULTS & GAMIFICATION =====================
+function showResults(){
+  show('rScreen');
+  const total=queue.length;
+  const pct=total>0?Math.round(correct/total*100):0;
+  
+  let xpEarned = correct * 10;
+  if (pct === 100 && total > 0) {
+    xpEarned += 50; 
+  }
+  userXP += xpEarned;
+  localStorage.setItem('actizeXP', userXP);
+  updateXPDisplay();
+
+  document.getElementById('rScore').textContent=pct+'%';
+  document.getElementById('rOk').textContent=correct;
+  document.getElementById('rNo').textContent=wrong;
+  document.getElementById('rSkip').textContent=skipped;
+  document.getElementById('rXpGained').textContent=`+${xpEarned} XP ⭐`;
+
+  let trophy='🏆',msg='',color='var(--amber2)';
+  if(pct>=90){trophy='🏆';msg='Outstanding! You\'re a spelling champion! 🐝';color='var(--amber2)'}
+  else if(pct>=75){trophy='🌟';msg='Great work! Keep it up!';color='var(--yellow)'}
+  else if(pct>=55){trophy='📚';msg='Good effort! A bit more practice will help.';color='var(--orange)'}
+  else{trophy='💪';msg='Keep practicing — you\'ve got this!';color='var(--red)'}
+  
+  document.getElementById('rTrophy').textContent=trophy;
+  document.getElementById('rScore').style.color=color;
+  document.getElementById('rMsg').textContent=msg;
+
+  const mb=document.getElementById('missedBox');
+  if(missed.length>0){
+    mb.style.display='block';
+    document.getElementById('missedList').innerHTML=missed.map(m=>`<span class="missed-tag">${m.w}</span>`).join('');
+    document.getElementById('retryBtn').style.display='';
+  } else {
+    mb.style.display='none';
+    document.getElementById('retryBtn').style.display='none';
+  }
+}
+
+function retryMissed(){
+  if(missed.length===0)return;
+  queue=[...missed].sort(()=>Math.random()-.5);
+  qi=0; correct=0; wrong=0; skipped=0; missed=[];
+  show('pScreen'); loadWord();
+}
+
+function replayAll(){
+  startPractice();
+}
+
+function goHome(){
+  window.speechSynthesis.cancel();
+  show('sScreen');
+}
+
+function show(id){
+  ['sScreen','pScreen','rScreen'].forEach(s=>{
+    const el=document.getElementById(s);
+    el.style.display=(s===id)?'block':'none';
+    if(s===id){el.classList.remove('screen');void el.offsetWidth;el.classList.add('screen')}
+  });
+}
+
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
